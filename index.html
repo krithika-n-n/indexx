@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Crop Recommendation System</title>
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+        }
+
+
+
+        body {
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            min-height: 100vh;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+
+        .container {
+
+            background: rgba(255, 255, 255, 0.95);
+
+            backdrop-filter: blur(10px);
+
+            border-radius: 20px;
+
+            padding: 40px;
+
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+
+            width: 90%;
+
+            max-width: 600px;
+
+            text-align: center;
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .page {
+
+            display: none;
+
+        }
+
+
+
+        .page.active {
+
+            display: block;
+
+            animation: fadeIn 0.5s ease;
+
+        }
+
+
+
+        @keyframes fadeIn {
+
+            from { opacity: 0; transform: translateY(20px); }
+
+            to { opacity: 1; transform: translateY(0); }
+
+        }
+
+
+
+        h1 {
+
+            color: #2c3e50;
+
+            margin-bottom: 30px;
+
+            font-size: 2.5em;
+
+            background: linear-gradient(135deg, #667eea, #764ba2);
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+
+            background-clip: text;
+
+        }
+
+
+
+        h2 {
+
+            color: #34495e;
+
+            margin-bottom: 25px;
+
+            font-size: 1.8em;
+
+        }
+
+
+
+        .subtitle {
+
+            color: #7f8c8d;
+
+            margin-bottom: 40px;
+
+            font-size: 1.1em;
+
+            line-height: 1.6;
+
+        }
+
+
+
+        .language-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+
+        }
+
+
+
+        .language-btn {
+
+            background: linear-gradient(135deg, #3498db, #2980b9);
+
+            color: white;
+
+            border: none;
+
+            padding: 20px;
+
+            border-radius: 15px;
+
+            cursor: pointer;
+
+            font-size: 1.1em;
+
+            font-weight: 600;
+
+            transition: all 0.3s ease;
+
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+
+        }
+
+
+
+        .language-btn:hover {
+
+            transform: translateY(-3px);
+
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+
+        }
+
+
+
+        .language-btn.selected {
+
+            background: linear-gradient(135deg, #27ae60, #229954);
+
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+
+        }
+
+
+
+        .input-group {
+
+            margin-bottom: 25px;
+
+            text-align: left;
+
+        }
+
+
+
+        .input-group label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: #2c3e50;
+
+            font-weight: 600;
+
+            font-size: 1.1em;
+
+        }
+
+
+
+        .input-group input {
+
+            width: 100%;
+
+            padding: 15px;
+
+            border: 2px solid #bdc3c7;
+
+            border-radius: 10px;
+
+            font-size: 1em;
+
+            transition: all 0.3s ease;
+
+            background: rgba(255, 255, 255, 0.9);
+
+        }
+
+
+
+        .input-group input:focus {
+
+            outline: none;
+
+            border-color: #3498db;
+
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+
+        }
+
+
+
+        .btn {
+
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+
+            color: white;
+
+            border: none;
+
+            padding: 15px 30px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-size: 1.1em;
+
+            font-weight: 600;
+
+            margin: 10px;
+
+            transition: all 0.3s ease;
+
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+
+        }
+
+
+
+        .btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+
+        }
+
+
+
+        .btn-primary {
+
+            background: linear-gradient(135deg, #27ae60, #229954);
+
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+
+        }
+
+
+
+        .btn-primary:hover {
+
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+
+        }
+
+
+
+        .recommendation-card {
+
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            margin: 20px 0;
+
+            border-left: 5px solid #27ae60;
+
+            text-align: left;
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+
+        }
+
+
+
+        .recommendation-card h3 {
+
+            color: #27ae60;
+
+            margin-bottom: 15px;
+
+            font-size: 1.5em;
+
+        }
+
+
+
+        .recommendation-card p {
+
+            color: #2c3e50;
+
+            line-height: 1.6;
+
+            margin-bottom: 10px;
+
+        }
+
+
+
+        .soil-values {
+
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            margin: 20px 0;
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+
+            gap: 15px;
+
+        }
+
+
+
+        .soil-value {
+
+            text-align: center;
+
+            padding: 15px;
+
+            background: white;
+
+            border-radius: 10px;
+
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+
+        }
+
+
+
+        .soil-value .label {
+
+            font-size: 0.9em;
+
+            color: #7f8c8d;
+
+            margin-bottom: 5px;
+
+        }
+
+
+
+        .soil-value .value {
+
+            font-size: 1.5em;
+
+            font-weight: bold;
+
+            color: #2c3e50;
+
+        }
+
+
+
+        .language-selector {
+
+            position: fixed;
+
+            top: 20px;
+
+            right: 20px;
+
+            z-index: 1000;
+
+        }
+
+
+
+        .language-selector select {
+
+            padding: 10px 15px;
+
+            border: 2px solid #3498db;
+
+            border-radius: 8px;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-size: 1em;
+
+        }
+
+
+
+        .progress-bar {
+
+            width: 100%;
+
+            height: 6px;
+
+            background: #ecf0f1;
+
+            border-radius: 3px;
+
+            margin-bottom: 30px;
+
+            overflow: hidden;
+
+        }
+
+
+
+        .progress-fill {
+
+            height: 100%;
+
+            background: linear-gradient(135deg, #27ae60, #229954);
+
+            border-radius: 3px;
+
+            transition: width 0.3s ease;
+
+        }
+
+
+
+        @media (max-width: 768px) {
+
+            .container {
+
+                margin: 20px;
+
+                padding: 30px 20px;
+
+            }
+
+
+
+            h1 {
+
+                font-size: 2em;
+
+            }
+
+
+
+            .language-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+
+            .soil-values {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="language-selector">
+
+        <select id="languageSelector" onchange="changeLanguage()">
+
+            <option value="en">English</option>
+
+            <option value="hi">हिन्दी</option>
+
+            <option value="od">ଓଡ଼ିଆ</option>
+
+        </select>
+
+    </div>
+
+
+
+    <div class="container">
+
+        <div class="progress-bar">
+
+            <div class="progress-fill" id="progressFill" style="width: 33%"></div>
+
+        </div>
+
+
+
+        <!-- Page 1: Language Selection -->
+
+        <div id="page1" class="page active">
+
+            <h1 data-key="title">AI Crop Recommendation System</h1>
+
+            <p class="subtitle" data-key="subtitle">Smart farming solutions powered by artificial intelligence for better crop recommendations</p>
+
+            
+
+            <h2 data-key="selectLang">Select Your Language</h2>
+
+            <div class="language-grid">
+
+                <button class="language-btn" onclick="selectLanguage('en')">
+
+                    🇬🇧 English
+
+                </button>
+
+                <button class="language-btn" onclick="selectLanguage('hi')">
+
+                    🇮🇳 हिन्दी (Hindi)
+
+                </button>
+
+                <button class="language-btn" onclick="selectLanguage('od')">
+
+                    🇮🇳 ଓଡ଼ିଆ (Odia)
+
+                </button>
+
+            </div>
+
+            
+
+            <button class="btn btn-primary" onclick="nextPage()" data-key="continue">Continue</button>
+
+        </div>
+
+
+
+        <!-- Page 2: Soil Analysis -->
+
+        <div id="page2" class="page">
+
+            <h1 data-key="soilAnalysis">Soil Analysis</h1>
+
+            <p class="subtitle" data-key="soilSubtitle">Enter your soil parameters for accurate crop recommendations</p>
+
+
+
+            <div class="input-group">
+
+                <label for="ph" data-key="phLabel">pH Value (0-14)</label>
+
+                <input type="number" id="ph" step="0.1" min="0" max="14" placeholder="6.5">
+
+            </div>
+
+
+
+            <div class="input-group">
+
+                <label for="nitrogen" data-key="nitrogenLabel">Nitrogen Content (kg/ha)</label>
+
+                <input type="number" id="nitrogen" step="1" min="0" placeholder="40">
+
+            </div>
+
+
+
+            <div class="input-group">
+
+                <label for="potassium" data-key="potassiumLabel">Potassium Content (kg/ha)</label>
+
+                <input type="number" id="potassium" step="1" min="0" placeholder="20">
+
+            </div>
+
+
+
+            <div class="input-group">
+
+                <label for="phosphorus" data-key="phosphorusLabel">Phosphorus Content (kg/ha)</label>
+
+                <input type="number" id="phosphorus" step="1" min="0" placeholder="15">
+
+            </div>
+
+
+
+            <button class="btn" onclick="prevPage()" data-key="back">Back</button>
+
+            <button class="btn btn-primary" onclick="analyzeSoil()" data-key="analyze">Analyze Soil</button>
+
+        </div>
+
+
+
+        <!-- Page 3: Recommendations -->
+
+        <div id="page3" class="page">
+
+            <h1 data-key="recommendations">Crop Recommendations</h1>
+
+            
+
+            <div class="soil-values" id="soilDisplay">
+
+                <!-- Soil values will be displayed here -->
+
+            </div>
+
+
+
+            <div id="recommendationsContainer">
+
+                <!-- Recommendations will be displayed here -->
+
+            </div>
+
+
+
+            <button class="btn" onclick="prevPage()" data-key="back">Back</button>
+
+            <button class="btn btn-primary" onclick="restartAnalysis()" data-key="newAnalysis">New Analysis</button>
+
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+        let currentPage = 1;
+
+        let selectedLanguage = 'en';
+
+        let soilData = {};
+
+
+
+        // Translation dictionary
+
+        const translations = {
+
+            en: {
+
+                title: "AI Crop Recommendation System",
+
+                subtitle: "Smart farming solutions powered by artificial intelligence for better crop recommendations",
+
+                selectLang: "Select Your Language",
+
+                continue: "Continue",
+
+                soilAnalysis: "Soil Analysis",
+
+                soilSubtitle: "Enter your soil parameters for accurate crop recommendations",
+
+                phLabel: "pH Value (0-14)",
+
+                nitrogenLabel: "Nitrogen Content (kg/ha)",
+
+                potassiumLabel: "Potassium Content (kg/ha)",
+
+                phosphorusLabel: "Phosphorus Content (kg/ha)",
+
+                back: "Back",
+
+                analyze: "Analyze Soil",
+
+                recommendations: "Crop Recommendations",
+
+                newAnalysis: "New Analysis",
+
+                ph: "pH",
+
+                nitrogen: "Nitrogen",
+
+                potassium: "Potassium",
+
+                phosphorus: "Phosphorus",
+
+                recommendedCrops: "Recommended Crops for Your Soil",
+
+                cropSuitability: "Crop Suitability Analysis"
+
+            },
+
+            hi: {
+
+                title: "एआई फसल सिफारिश प्रणाली",
+
+                subtitle: "बेहतर फसल सिफारिशों के लिए कृत्रिम बुद्धिमत्ता द्वारा संचालित स्मार्ट कृषि समाधान",
+
+                selectLang: "अपनी भाषा चुनें",
+
+                continue: "जारी रखें",
+
+                soilAnalysis: "मिट्टी विश्लेषण",
+
+                soilSubtitle: "सटीक फसल सिफारिशों के लिए अपने मिट्टी के पैरामीटर दर्ज करें",
+
+                phLabel: "पीएच मान (0-14)",
+
+                nitrogenLabel: "नाइट्रोजन सामग्री (किग्रा/हेक्टेयर)",
+
+                potassiumLabel: "पोटेशियम सामग्री (किग्रा/हेक्टेयर)",
+
+                phosphorusLabel: "फास्फोरस सामग्री (किग्रा/हेक्टेयर)",
+
+                back: "वापस",
+
+                analyze: "मिट्टी का विश्लेषण करें",
+
+                recommendations: "फसल सिफारिशें",
+
+                newAnalysis: "नया विश्लेषण",
+
+                ph: "पीएच",
+
+                nitrogen: "नाइट्रोजन",
+
+                potassium: "पोटेशियम",
+
+                phosphorus: "फास्फोरस",
+
+                recommendedCrops: "आपकी मिट्टी के लिए सुझाई गई फसलें",
+
+                cropSuitability: "फसल उपयुक्तता विश्लेषण"
+
+            },
+
+            od: {
+
+                title: "AI ଫସଲ ସୁପାରିଶ ପ୍ରଣାଳୀ",
+
+                subtitle: "ଉନ୍ନତ ଫସଲ ସୁପାରିଶ ପାଇଁ କୃତ୍ରିମ ବୁଦ୍ଧିମତା ଦ୍ୱାରା ଚାଳିତ ସ୍ମାର୍ଟ କୃଷି ସମାଧାନ",
+
+                selectLang: "ଆପଣଙ୍କର ଭାଷା ଚୟନ କରନ୍ତୁ",
+
+                continue: "ଜାରି ରଖନ୍ତୁ",
+
+                soilAnalysis: "ମାଟି ବିଶ୍ଳେଷଣ",
+
+                soilSubtitle: "ସଠିକ୍ ଫସଲ ସୁପାରିଶ ପାଇଁ ଆପଣଙ୍କର ମାଟିର ପାରାମିଟର ପ୍ରବେଶ କରନ୍ତୁ",
+
+                phLabel: "pH ମୂଲ୍ୟ (0-14)",
+
+                nitrogenLabel: "ନାଇଟ୍ରୋଜେନ୍ ବିଷୟବସ୍ତୁ (କିଗ୍ରା/ହେକ୍ଟର)",
+
+                potassiumLabel: "ପୋଟାସିୟମ୍ ବିଷୟବସ୍ତୁ (କିଗ୍ରା/ହେକ୍ଟର)",
+
+                phosphorusLabel: "ଫସଫରସ୍ ବିଷୟବସ୍ତୁ (କିଗ୍ରା/ହେକ୍ଟର)",
+
+                back: "ପଛକୁ",
+
+                analyze: "ମାଟି ବିଶ୍ଳେଷଣ କରନ୍ତୁ",
+
+                recommendations: "ଫସଲ ସୁପାରିଶ",
+
+                newAnalysis: "ନୂଆ ବିଶ୍ଳେଷଣ",
+
+                ph: "pH",
+
+                nitrogen: "ନାଇଟ୍ରୋଜେନ୍",
+
+                potassium: "ପୋଟାସିୟମ୍",
+
+                phosphorus: "ଫସଫରସ୍",
+
+                recommendedCrops: "ଆପଣଙ୍କ ମାଟି ପାଇଁ ସୁପାରିଶିତ ଫସଲ",
+
+                cropSuitability: "ଫସଲ ଉପଯୁକ୍ତତା ବିଶ୍ଳେଷଣ"
+
+            }
+
+        };
+
+
+
+        // Crop recommendation logic
+
+        const cropDatabase = {
+
+            rice: { 
+
+                ph: [5.5, 7.0], nitrogen: [80, 120], potassium: [40, 80], phosphorus: [20, 40],
+
+                names: { en: "Rice", hi: "चावल", od: "ଚାଉଳ" },
+
+                desc: { 
+
+                    en: "Ideal for waterlogged conditions with good nitrogen supply", 
+
+                    hi: "अच्छी नाइट्रोजन आपूर्ति के साथ जलभराव की स्थिति के लिए आदर्श",
+
+                    od: "ଭଲ ନାଇଟ୍ରୋଜେନ୍ ଯୋଗାଣ ସହିତ ଜଳସିକ୍ତ ଅବସ୍ଥା ପାଇଁ ଆଦର୍ଶ"
+
+                }
+
+            },
+
+            wheat: { 
+
+                ph: [6.0, 7.5], nitrogen: [100, 150], potassium: [30, 60], phosphorus: [25, 50],
+
+                names: { en: "Wheat", hi: "गेहूँ", od: "ଗହମ" },
+
+                desc: { 
+
+                    en: "Thrives in well-drained soil with balanced nutrients", 
+
+                    hi: "संतुलित पोषक तत्वों के साथ अच्छी जल निकासी वाली मिट्टी में पनपता है",
+
+                    od: "ସନ୍ତୁଳିତ ପୋଷକ ତତ୍ତ୍ୱ ସହିତ ଭଲ ନିଷ୍କାସିତ ମାଟିରେ ବୃଦ୍ଧି ପାଏ"
+
+                }
+
+            },
+
+            corn: { 
+
+                ph: [6.0, 6.8], nitrogen: [150, 200], potassium: [60, 100], phosphorus: [30, 60],
+
+                names: { en: "Corn", hi: "मक्का", od: "ମକା" },
+
+                desc: { 
+
+                    en: "Requires high nitrogen and grows well in slightly acidic soil", 
+
+                    hi: "उच्च नाइट्रोजन की आवश्यकता होती है और हल्की अम्लीय मिट्टी में अच्छी तरह बढ़ता है",
+
+                    od: "ଉଚ୍ଚ ନାଇଟ୍ରୋଜେନ୍ ଆବଶ୍ୟକ କରେ ଏବଂ ସାମାନ୍ୟ ଅମ୍ଳୀୟ ମାଟିରେ ଭଲ ବୃଦ୍ଧି ପାଏ"
+
+                }
+
+            },
+
+            soybeans: { 
+
+                ph: [6.0, 7.0], nitrogen: [20, 40], potassium: [80, 120], phosphorus: [30, 60],
+
+                names: { en: "Soybeans", hi: "सोयाबीन", od: "ସୋୟାବିନ୍" },
+
+                desc: { 
+
+                    en: "Nitrogen-fixing crop that prefers well-drained, fertile soil", 
+
+                    hi: "नाइट्रोजन-फिक्सिंग फसल जो अच्छी जल निकासी वाली, उपजाऊ मिट्टी को पसंद करती है",
+
+                    od: "ନାଇଟ୍ରୋଜେନ୍-ଫିକ୍ସିଂ ଫସଲ ଯାହା ଭଲ ନିଷ୍କାସିତ, ଉର୍ବର ମାଟି ପସନ୍ଦ କରେ"
+
+                }
+
+            },
+
+            cotton: { 
+
+                ph: [5.8, 8.0], nitrogen: [60, 100], potassium: [100, 150], phosphorus: [25, 50],
+
+                names: { en: "Cotton", hi: "कपास", od: "କପା" },
+
+                desc: { 
+
+                    en: "Requires high potassium and tolerates a wide pH range", 
+
+                    hi: "उच्च पोटेशियम की आवश्यकता होती है और विस्तृत pH रेंज को सहन करता है",
+
+                    od: "ଉଚ୍ଚ ପୋଟାସିୟମ୍ ଆବଶ୍ୟକ କରେ ଏବଂ ବିସ୍ତୃତ pH ପରିସରକୁ ସହ୍ୟ କରେ"
+
+                }
+
+            }
+
+        };
+
+
+
+        function selectLanguage(lang) {
+
+            selectedLanguage = lang;
+
+            document.getElementById('languageSelector').value = lang;
+
+            
+
+            // Update button states
+
+            const buttons = document.querySelectorAll('.language-btn');
+
+            buttons.forEach(btn => btn.classList.remove('selected'));
+
+            event.target.classList.add('selected');
+
+            
+
+            updateLanguage();
+
+        }
+
+
+
+        function changeLanguage() {
+
+            selectedLanguage = document.getElementById('languageSelector').value;
+
+            updateLanguage();
+
+        }
+
+
+
+        function updateLanguage() {
+
+            const elements = document.querySelectorAll('[data-key]');
+
+            elements.forEach(el => {
+
+                const key = el.getAttribute('data-key');
+
+                if (translations[selectedLanguage] && translations[selectedLanguage][key]) {
+
+                    el.textContent = translations[selectedLanguage][key];
+
+                }
+
+            });
+
+        }
+
+
+
+        function nextPage() {
+
+            if (currentPage < 3) {
+
+                document.getElementById(page${currentPage}).classList.remove('active');
+
+                currentPage++;
+
+                document.getElementById(page${currentPage}).classList.add('active');
+
+                updateProgressBar();
+
+            }
+
+        }
+
+
+
+        function prevPage() {
+
+            if (currentPage > 1) {
+
+                document.getElementById(page${currentPage}).classList.remove('active');
+
+                currentPage--;
+
+                document.getElementById(page${currentPage}).classList.add('active');
+
+                updateProgressBar();
+
+            }
+
+        }
+
+
+
+        function updateProgressBar() {
+
+            const progress = (currentPage / 3) * 100;
+
+            document.getElementById('progressFill').style.width = progress + '%';
+
+        }
+
+
+
+        function analyzeSoil() {
+
+            const ph = parseFloat(document.getElementById('ph').value);
+
+            const nitrogen = parseFloat(document.getElementById('nitrogen').value);
+
+            const potassium = parseFloat(document.getElementById('potassium').value);
+
+            const phosphorus = parseFloat(document.getElementById('phosphorus').value);
+
+
+
+            if (isNaN(ph) || isNaN(nitrogen) || isNaN(potassium) || isNaN(phosphorus)) {
+
+                alert(selectedLanguage === 'hi' ? 'कृपया सभी मान भरें' : 
+
+                     selectedLanguage === 'od' ? 'ଦୟାକରି ସମସ୍ତ ମୂଲ୍ୟ ଭରନ୍ତୁ' : 'Please fill all values');
+
+                return;
+
+            }
+
+
+
+            soilData = { ph, nitrogen, potassium, phosphorus };
+
+            displaySoilValues();
+
+            generateRecommendations();
+
+            nextPage();
+
+        }
+
+
+
+        function displaySoilValues() {
+
+            const container = document.getElementById('soilDisplay');
+
+            container.innerHTML = `
+
+                <div class="soil-value">
+
+                    <div class="label">${translations[selectedLanguage].ph}</div>
+
+                    <div class="value">${soilData.ph}</div>
+
+                </div>
+
+                <div class="soil-value">
+
+                    <div class="label">${translations[selectedLanguage].nitrogen}</div>
+
+                    <div class="value">${soilData.nitrogen}</div>
+
+                </div>
+
+                <div class="soil-value">
+
+                    <div class="label">${translations[selectedLanguage].potassium}</div>
+
+                    <div class="value">${soilData.potassium}</div>
+
+                </div>
+
+                <div class="soil-value">
+
+                    <div class="label">${translations[selectedLanguage].phosphorus}</div>
+
+                    <div class="value">${soilData.phosphorus}</div>
+
+                </div>
+
+            `;
+
+        }
+
+
+
+        function generateRecommendations() {
+
+            const recommendations = [];
+
+
+
+            for (const [cropId, crop] of Object.entries(cropDatabase)) {
+
+                let score = 0;
+
+                let reasons = [];
+
+
+
+                // pH scoring
+
+                if (soilData.ph >= crop.ph[0] && soilData.ph <= crop.ph[1]) {
+
+                    score += 25;
+
+                    reasons.push("✓ pH optimal");
+
+                } else {
+
+                    score += Math.max(0, 25 - Math.abs(soilData.ph - (crop.ph[0] + crop.ph[1])/2) * 5);
+
+                    reasons.push("⚠ pH suboptimal");
+
+                }
+
+
+
+                // Nitrogen scoring
+
+                if (soilData.nitrogen >= crop.nitrogen[0] && soilData.nitrogen <= crop.nitrogen[1]) {
+
+                    score += 25;
+
+                    reasons.push("✓ Nitrogen suitable");
+
+                } else if (soilData.nitrogen < crop.nitrogen[0]) {
+
+                    score += Math.max(0, 25 - (crop.nitrogen[0] - soilData.nitrogen) * 0.5);
+
+                    reasons.push("⚠ Low nitrogen");
+
+                } else {
+
+                    score += Math.max(0, 25 - (soilData.nitrogen - crop.nitrogen[1]) * 0.2);
+
+                    reasons.push("⚠ High nitrogen");
+
+                }
+
+
+
+                // Potassium scoring
+
+                if (soilData.potassium >= crop.potassium[0] && soilData.potassium <= crop.potassium[1]) {
+
+                    score += 25;
+
+                    reasons.push("✓ Potassium adequate");
+
+                } else {
+
+                    score += Math.max(0, 25 - Math.abs(soilData.potassium - (crop.potassium[0] + crop.potassium[1])/2) * 0.5);
+
+                    reasons.push("⚠ Potassium imbalanced");
+
+                }
+
+
+
+                // Phosphorus scoring
+
+                if (soilData.phosphorus >= crop.phosphorus[0] && soilData.phosphorus <= crop.phosphorus[1]) {
+
+                    score += 25;
+
+                    reasons.push("✓ Phosphorus optimal");
+
+                } else {
+
+                    score += Math.max(0, 25 - Math.abs(soilData.phosphorus - (crop.phosphorus[0] + crop.phosphorus[1])/2) * 0.8);
+
+                    reasons.push("⚠ Phosphorus needs adjustment");
+
+                }
+
+
+
+                recommendations.push({
+
+                    crop: crop,
+
+                    score: Math.round(score),
+
+                    reasons: reasons
+
+                });
+
+            }
+
+
+
+            recommendations.sort((a, b) => b.score - a.score);
+
+            displayRecommendations(recommendations);
+
+        }
+
+
+
+        function displayRecommendations(recommendations) {
+
+            const container = document.getElementById('recommendationsContainer');
+
+            let html = <h2>${translations[selectedLanguage].recommendedCrops}</h2>;
+
+
+
+            recommendations.forEach((rec, index) => {
+
+                const suitabilityClass = rec.score >= 80 ? 'excellent' : rec.score >= 60 ? 'good' : 'fair';
+
+                const cropName = rec.crop.names[selectedLanguage];
+
+                const cropDesc = rec.crop.desc[selectedLanguage];
+
+                
+
+                html += `
+
+                    <div class="recommendation-card ${suitabilityClass}">
+
+                        <h3>${index + 1}. ${cropName} (${rec.score}% suitable)</h3>
+
+                        <p>${cropDesc}</p>
+
+                        <div class="reasons">
+
+                            ${rec.reasons.join(' • ')}
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+
+
+            container.innerHTML = html;
+
+        }
+
+
+
+        function restartAnalysis() {
+
+            currentPage = 1;
+
+            soilData = {};
+
+            document.getElementById('page3').classList.remove('active');
+
+            document.getElementById('page1').classList.add('active');
+
+            updateProgressBar();
+
+            
+
+            // Clear form inputs
+
+            document.getElementById('ph').value = '';
+
+            document.getElementById('nitrogen').value = '';
+
+            document.getElementById('potassium').value = '';
+
+            document.getElementById('phosphorus').value = '';
+
+        }
+
+
+
+        // Initialize the application
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            updateLanguage();
+
+            updateProgressBar();
+
+        });
+
+    </script>
+
+
+
+    <style>
+
+        .recommendation-card.excellent {
+
+            border-left-color: #27ae60;
+
+            background: linear-gradient(135deg, #d5f4e6, #f8fffc);
+
+        }
+
+
+
+        .recommendation-card.good {
+
+            border-left-color: #f39c12;
+
+            background: linear-gradient(135deg, #fef9e7, #fffbf0);
+
+        }
+
+
+
+        .recommendation-card.fair {
+
+            border-left-color: #e74c3c;
+
+            background: linear-gradient(135deg, #fadbd8, #fef5f5);
+
+        }
+
+
+
+        .reasons {
+
+            font-size: 0.9em;
+
+            color: #7f8c8d;
+
+            margin-top: 10px;
+
+            padding-top: 10px;
+
+            border-top: 1px solid #ecf0f1;
+
+        }
+
+
+
+        .language-btn {
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+
+
+        .language-btn::before {
+
+            content: '';
+
+            position: absolute;
+
+            top: 0;
+
+            left: -100%;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+
+            transition: left 0.5s;
+
+        }
+
+
+
+        .language-btn:hover::before {
+
+            left: 100%;
+
+        }
+
+
+
+        .input-group input[type="number"] {
+
+            -moz-appearance: textfield;
+
+        }
+
+
+
+        .input-group input[type="number"]::-webkit-outer-spin-button,
+
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+
+            -webkit-appearance: none;
+
+            margin: 0;
+
+        }
+
+
+
+        .container {
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+
+
+        .container::before {
+
+            content: '';
+
+            position: absolute;
+
+            top: -50%;
+
+            left: -50%;
+
+            width: 200%;
+
+            height: 200%;
+
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+
+            background-size: 20px 20px;
+
+            animation: float 20s linear infinite;
+
+            pointer-events: none;
+
+        }
+
+
+
+        @keyframes float {
+
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+
+        }
